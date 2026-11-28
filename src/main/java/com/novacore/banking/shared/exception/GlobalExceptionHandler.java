@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import com.novacore.banking.domain.exception.AccountNotFoundException;
+import com.novacore.banking.domain.exception.FxRateNotAvailableException;
 import com.novacore.banking.domain.exception.IllegalStateTransitionException;
 import com.novacore.banking.domain.exception.KycNotVerifiedException;
 import com.novacore.banking.domain.exception.CustomerNotFoundException;
@@ -30,6 +31,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(KycNotVerifiedException.class)
     public ResponseEntity<ApiResponse<Void>> handleKycNotVerified(KycNotVerifiedException ex) {
         return ApiResponse.error(ErrorCode.KYC_NOT_VERIFIED);
+    }
+
+    @ExceptionHandler(FxRateNotAvailableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleFxRateNotAvailable(FxRateNotAvailableException ex) {
+        return ApiResponse.error(ErrorCode.FX_RATE_NOT_AVAILABLE);
     }
 
     @ExceptionHandler(IllegalStateTransitionException.class)

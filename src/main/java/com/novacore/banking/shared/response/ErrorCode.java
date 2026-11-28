@@ -12,7 +12,8 @@ public enum ErrorCode {
     KYC_NOT_VERIFIED("error.kyc.not_verified", HttpStatus.UNPROCESSABLE_CONTENT),
     ILLEGAL_STATE("error.illegal.state", HttpStatus.UNPROCESSABLE_CONTENT),
     VALIDATION_FAILED("error.validation.failed", HttpStatus.BAD_REQUEST),
-    INVALID_ARGUMENT("error.invalid.argument", HttpStatus.BAD_REQUEST);
+    INVALID_ARGUMENT("error.invalid.argument", HttpStatus.BAD_REQUEST),
+    FX_RATE_NOT_AVAILABLE("error.fx_rate.not_available", HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final String key;
     private final HttpStatus defaultStatus;

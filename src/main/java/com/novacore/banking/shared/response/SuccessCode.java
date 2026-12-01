@@ -16,9 +16,13 @@ public enum SuccessCode {
     ACCOUNT_ACTIVATED("account.activate.success", HttpStatus.OK),
     ACCOUNT_DETAILS_SUCCESS("account.details.success", HttpStatus.OK),
     ACCOUNT_HOLD_CREATED("account.hold.created", HttpStatus.CREATED),
+    ACCOUNT_STATEMENT_SUCCESS("account.statement.success", HttpStatus.OK),
 
     // --- FX Rate ---
-    FX_RATE_RETRIEVED("fx_rate.retrieved.success", HttpStatus.OK);
+    FX_RATE_RETRIEVED("fx_rate.retrieved.success", HttpStatus.OK),
+
+    // --- Transfer ---
+    TRANSFER_EXECUTED("transfer.executed.success", HttpStatus.CREATED);
 
     private final String key;
     private final HttpStatus defaultStatus;

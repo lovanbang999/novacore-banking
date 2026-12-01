@@ -4,11 +4,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import com.novacore.banking.application.AccountService;
 import com.novacore.banking.application.dtos.AccountHoldResponse;
 import com.novacore.banking.application.dtos.AccountResponse;
 import com.novacore.banking.application.dtos.CreateAccountHoldCommand;
+import com.novacore.banking.application.dtos.LedgerEntryResponse;
 import com.novacore.banking.application.dtos.OpenAccountCommand;
 import com.novacore.banking.shared.response.ApiResponse;
 import com.novacore.banking.shared.response.SuccessCode;
@@ -57,5 +59,17 @@ public class AccountController {
     ) {
         AccountHoldResponse response = accountService.createAccountHold(accountNumber, command);
         return ApiResponse.success(SuccessCode.ACCOUNT_HOLD_CREATED, response);
+    }
+
+    @GetMapping("/{accountNumber}/statement")
+    @Operation(
+        summary = "Get account statement",
+        description = "Retrieves chronological immutable debit/credit ledger entries with running balance"
+    )
+    public ResponseEntity<ApiResponse<List<LedgerEntryResponse>>> getAccountStatement(
+        @PathVariable String accountNumber
+    ) {
+        List<LedgerEntryResponse> statement = accountService.getAccountStatement(accountNumber);
+        return ApiResponse.success(SuccessCode.ACCOUNT_STATEMENT_SUCCESS, statement);
     }
 }

@@ -5,11 +5,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 import com.novacore.banking.application.dtos.AccountHoldResponse;
 import com.novacore.banking.application.dtos.AccountResponse;
 import com.novacore.banking.application.dtos.CreateAccountHoldCommand;
+import com.novacore.banking.application.dtos.LedgerEntryResponse;
 import com.novacore.banking.application.dtos.OpenAccountCommand;
 import com.novacore.banking.domain.Account;
 import com.novacore.banking.domain.AccountHold;
@@ -17,11 +19,13 @@ import com.novacore.banking.domain.AccountStatus;
 import com.novacore.banking.domain.Customer;
 import com.novacore.banking.domain.HoldStatus;
 import com.novacore.banking.domain.KycStatus;
+import com.novacore.banking.domain.LedgerAccountRefType;
 import com.novacore.banking.domain.exception.AccountNotFoundException;
 import com.novacore.banking.domain.exception.KycNotVerifiedException;
 import com.novacore.banking.infrastructure.persistence.AccountHoldingRepository;
 import com.novacore.banking.infrastructure.persistence.AccountRepository;
 import com.novacore.banking.infrastructure.persistence.CustomerRepository;
+import com.novacore.banking.infrastructure.persistence.LedgerEntryRepository;
 import com.novacore.banking.domain.exception.CustomerNotFoundException;
 
 @Service
@@ -31,6 +35,7 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final CustomerRepository customerRepository;
     private final AccountHoldingRepository accountHoldingRepository;
+    private final LedgerEntryRepository ledgerEntryRepository;
     
     public AccountResponse openAccount(OpenAccountCommand command) {
         if (!customerRepository.existsById(command.customerId())) {
@@ -113,6 +118,18 @@ public class AccountService {
         AccountHold savedHold = accountHoldingRepository.save(hold);
 
         return AccountHoldResponse.fromEntity(savedHold);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LedgerEntryResponse> getAccountStatement(String accountNumber) {
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+            .orElseThrow(() -> new AccountNotFoundException(accountNumber));
+
+        return ledgerEntryRepository
+            .findByAccountRefTypeAndAccountIdOrderByCreatedAtAsc(LedgerAccountRefType.CUSTOMER, account.getId())
+            .stream()
+            .map(LedgerEntryResponse::fromEntity)
+            .toList();
     }
 
     // Private method
